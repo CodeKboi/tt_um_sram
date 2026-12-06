@@ -1,0 +1,12 @@
+{
+  "DESIGN_NAME": "tt_um_sram_fifo",
+  "VERILOG_FILES": [
+    "dir::project.v",
+    "dir::sram_fifo_512x16.v"
+  ],
+  "DIE_AREA": "0 0 419.52 313.74",
+  "FP_DEF_TEMPLATE": "dir::../tt/tech/ihp-sg13cmos5l/def/tt_block_2x2_pgvdd.def",
+  "VDD_PIN": "VPWR",
+  "GND_PIN": "VGND",
+  "RT_MAX_LAYER": "Metal4"
+}

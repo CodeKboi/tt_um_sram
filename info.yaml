@@ -1,0 +1,59 @@
+# Tiny Tapeout project information
+project:
+  title:        "SRAM FIFO"      # Project title
+  author:       "Kevin"      # Your name
+  discord:      "somethin"      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
+  description:  "512 x 16 FIFO on the IHP SG13CMOS5L SRAM macro"      # One line description of what your project does
+  language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
+  clock_hz:     50000000 # Clock frequency in Hz (or 0 if not applicable)
+
+  # How many tiles your design occupies? On IHP SG13CMOS5L, 2x2 is 419.52 x 313.74 um,
+  # the smallest size that fits the 236.80 x 191.34 um SRAM macro.
+  tiles: "2x2"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 6x2 or 8x2
+
+  # Your top module name must start with "tt_um_". Make it unique by including your github username:
+  top_module:  "tt_um_sram_fifo"
+
+  # List your project's source files here.
+  # Source files must be in ./src and you must list each source file separately, one per line.
+  # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
+  # The SRAM blackbox (RM_IHPSG13_1P_512x16_c2_bm_bist_bb.v) is NOT listed here:
+  # src/config.json passes it to LibreLane as the macro's "vh" view.
+  source_files:
+    - "project.v"
+    - "sram_fifo_512x16.v"
+
+# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
+pinout:
+  # Inputs
+  ui[0]: "data[0]"
+  ui[1]: "data[1]"
+  ui[2]: "data[2]"
+  ui[3]: "data[3]"
+  ui[4]: "data[4]"
+  ui[5]: "data[5]"
+  ui[6]: "data[6]"
+  ui[7]: "data[7]"
+
+  # Outputs
+  uo[0]: "out[0]"
+  uo[1]: "out[1]"
+  uo[2]: "out[2]"
+  uo[3]: "out[3]"
+  uo[4]: "out[4]"
+  uo[5]: "out[5]"
+  uo[6]: "out[6]"
+  uo[7]: "out[7]"
+
+  # Bidirectional pins
+  uio[0]: "STB (in)"
+  uio[1]: "CMD[0] (in)"
+  uio[2]: "CMD[1] (in)"
+  uio[3]: "SEL[0] (in)"
+  uio[4]: "SEL[1] (in)"
+  uio[5]: "FULL (out)"
+  uio[6]: "EMPTY (out)"
+  uio[7]: "ERR (out)"
+
+# Do not change!
+yaml_version: 6

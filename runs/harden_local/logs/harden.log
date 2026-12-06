@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/foss/designs/tt_sram_fifo/./tt/tt_tool.py", line 195, in <module>
+    project.harden(no_docker=args.no_docker)
+  File "/foss/designs/tt_sram_fifo/tt/project.py", line 518, in harden
+    repo = self.get_git_remote()
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/foss/designs/tt_sram_fifo/tt/project.py", line 311, in get_git_remote
+    return list(Repo(self.local_dir).remotes[0].urls)[0]
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/git/repo/base.py", line 373, in __init__
+    raise InvalidGitRepositoryError(epath)
+git.exc.InvalidGitRepositoryError: /foss/designs/tt_sram_fifo
