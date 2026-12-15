@@ -1,2 +1,9 @@
 tt/
 tt/
+__pycache__/
+runs/wokwi/
+tt_submission/
+test/sim_build/
+test/results.xml
+test/tb.vcd
+test/gate_level_netlist.v
