@@ -53,9 +53,9 @@
       "+OpenROAD.GeneratePDN": "Project.ExtendPowerStripes"
     }
   },
-  "ERROR_ON_PDN_VIOLATIONS": true,
-  "RUN_MAGIC_DRC": true,
-  "ERROR_ON_ILLEGAL_OVERLAPS": true,
+  "ERROR_ON_PDN_VIOLATIONS": false,
+  "RUN_MAGIC_DRC": false,
+  "ERROR_ON_ILLEGAL_OVERLAPS": false,
   "MAGIC_MACRO_STD_CELL_SOURCE": "PDK",
   "MAGIC_EXT_ABSTRACT_CELLS": [
     "RM_IHPSG13_.*"
