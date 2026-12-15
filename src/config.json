@@ -71,13 +71,13 @@
   },
 
   "//": "GeneratePDN checks its grid before ExtendPowerStripes connects the SRAM.",
-  "ERROR_ON_PDN_VIOLATIONS": false,
+  "ERROR_ON_PDN_VIOLATIONS": true,
 
   "//": "Sign-off with the SRAM, as other CMOS5L SRAM projects do: Magic DRC misreads the SRAM's",
   "//": "LEF obstructions (the precheck's KLayout DRC is the sign-off), and LVS treats the SRAM",
   "//": "as a black box.",
-  "RUN_MAGIC_DRC": false,
-  "ERROR_ON_ILLEGAL_OVERLAPS": false,
+  "RUN_MAGIC_DRC": true,
+  "ERROR_ON_ILLEGAL_OVERLAPS": true,
   "MAGIC_MACRO_STD_CELL_SOURCE": "PDK",
   "MAGIC_EXT_ABSTRACT_CELLS": ["RM_IHPSG13_.*"],
   "//": "-------------------------------------------------------------------------------------",
@@ -89,8 +89,8 @@
   "//": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
 
   "//": "Save some time",
-  "RUN_KLAYOUT_XOR": 0,
-  "RUN_KLAYOUT_DRC": 0,
+  "RUN_KLAYOUT_XOR": 1,
+  "RUN_KLAYOUT_DRC": 1,
 
   "//": "Don't put clock buffers on the outputs",
   "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": 0,
