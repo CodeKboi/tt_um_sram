@@ -34,8 +34,9 @@ jobs:
           } >> $GITHUB_STEP_SUMMARY
           ODB=$(ls runs/wokwi/final/odb/*.odb)
           V=$(python -c "import importlib.metadata as m; print(m.version('librelane'))")
-          docker run --rm -v "$PWD:$PWD" -w "$PWD" "ghcr.io/librelane/librelane:$V" \
-            openroad -exit check_pg.tcl "$ODB" 2>&1 | tee check_pg.log
+          docker run --rm -v "$PWD:$PWD" -w "$PWD" -e ODB="$ODB" "ghcr.io/librelane/librelane:$V" \
+            openroad -exit check_pg.tcl 2>&1 | tee check_pg.log
+          grep -q "^=== VGND" check_pg.log   # the script really ran
           {
             echo "<details open><summary><h1>check_power_grid (final layout)</h1></summary><pre>"
             grep -E "^===|OK|FAILED|PSM-" check_pg.log | head -40
