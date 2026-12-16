@@ -44,6 +44,20 @@ jobs:
           } >> $GITHUB_STEP_SUMMARY
           ! grep -q FAILED check_pg.log
 
+      # config.json sets ERROR_ON_MAGIC_DRC false because Magic flags the IHP
+      # SRAM macro's own GDS. That is only safe while every Magic marker lies
+      # inside the macro outline; this step fails if any lies outside.
+      - name: Magic DRC markers vs SRAM outline
+        if: success() || failure()
+        shell: bash
+        run: |
+          RPT=$(ls runs/wokwi/*-magic-drc/reports/drc.magic.rpt | tail -1)
+          python3 scripts/magic_drc_split.py "$RPT" 3.36 11.34 240.16 202.68 | tee magic_split.log
+          rc=${PIPESTATUS[0]}
+          { echo "<details open><summary><h1>Magic DRC vs SRAM outline</h1></summary><pre>"
+            cat magic_split.log; echo "</pre></details>"; } >> $GITHUB_STEP_SUMMARY
+          exit $rc
+
   precheck:
     needs: gds
     runs-on: ubuntu-26.04
