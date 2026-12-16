@@ -65,16 +65,17 @@ jobs:
         if: success() || failure()
         shell: bash
         run: |
-          PDK_ROOT=/home/runner/pdk
+          PDK_ROOT=${PDK_ROOT:-$HOME}   # the action leaves it unset: LibreLane's default (~/.ciel)
           CELL=RM_IHPSG13_1P_512x16_c2_bm_bist
-          GDS=$(find -L $PDK_ROOT -name "$CELL.gds" -path "*sg13cmos5l_sram*" | head -1)
+          GDS=$(find -L $PDK_ROOT /home/runner -name "$CELL.gds" -path "*sg13cmos5l_sram*" 2>/dev/null | head -1)
+          [ -n "$GDS" ] || { echo "macro GDS not found"; exit 1; }
           P=${GDS%/libs.ref/*}          # the ihp-sg13cmos5l folder actually used
           echo "macro GDS: $GDS"; echo "PDK folder: $P"
           V=$(python -c "import importlib.metadata as m; print(m.version('librelane'))")
           IMG="ghcr.io/librelane/librelane:$V"
           RC=$P/libs.tech/magic/ihp-sg13cmos5l.magicrc
           for flat in 0 1; do
-            docker run --rm -v "$PWD:$PWD" -v "$PDK_ROOT:$PDK_ROOT" -w "$PWD" \
+            docker run --rm -v "$PWD:$PWD" -v "$HOME:$HOME:ro" -w "$PWD" \
               -e PDK_ROOT=${P%/ihp-sg13cmos5l} -e PDK=ihp-sg13cmos5l -e MACRO_GDS=$GDS -e MACRO_CELL=$CELL -e FLAT=$flat \
               "$IMG" magic -dnull -noconsole -rcfile $RC scripts/magic_macro_drc.tcl > magic_macro_flat$flat.log 2>&1 || true
             echo "== Magic, macro alone, FLAT=$flat"; grep -E "^(RULE|TOTAL)" magic_macro_flat$flat.log | sort -k2 -nr | head -30
