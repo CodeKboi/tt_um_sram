@@ -1,2 +1,6 @@
 tt/
 tt/
+
+# local Python environments and run outputs
+.venv*/
+runs/
