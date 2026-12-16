@@ -29,6 +29,9 @@ for i, line in enumerate(lines):
         rule = s
 print(f"inside  ({x0},{y0})-({x1},{y1}): {sum(inside.values())}")
 print(f"outside: {sum(outside.values())}")
+print("inside, by rule:")
+for r, n in inside.most_common(25):
+    print(f"  {n:6d}  {r}")
 for r, n in outside.most_common():
     print(f"  {n:6d}  {r}")
 for r, s in first_out:

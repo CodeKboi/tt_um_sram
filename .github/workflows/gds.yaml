@@ -58,6 +58,33 @@ jobs:
             cat magic_split.log; echo "</pre></details>"; } >> $GITHUB_STEP_SUMMARY
           exit $rc
 
+      # Is each Magic error the macro's own, and a Magic misreading? Magic on the
+      # macro GDS alone (plain, and with IHP's flatten patterns), then IHP's own
+      # KLayout deck (full rule set) on the macro alone.
+      - name: SRAM macro alone - Magic and IHP KLayout DRC
+        if: success() || failure()
+        shell: bash
+        run: |
+          PDK_ROOT=/home/runner/pdk
+          CELL=RM_IHPSG13_1P_512x16_c2_bm_bist
+          GDS=$(ls $PDK_ROOT/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/gds/$CELL.gds)
+          V=$(python -c "import importlib.metadata as m; print(m.version('librelane'))")
+          IMG="ghcr.io/librelane/librelane:$V"
+          RC=$PDK_ROOT/ihp-sg13cmos5l/libs.tech/magic/ihp-sg13cmos5l.magicrc
+          for flat in 0 1; do
+            docker run --rm -v "$PWD:$PWD" -v "$PDK_ROOT:$PDK_ROOT" -w "$PWD" \
+              -e PDK_ROOT=$PDK_ROOT -e PDK=ihp-sg13cmos5l -e MACRO_GDS=$GDS -e MACRO_CELL=$CELL -e FLAT=$flat \
+              "$IMG" magic -dnull -noconsole -rcfile $RC scripts/magic_macro_drc.tcl > magic_macro_flat$flat.log 2>&1 || true
+            echo "== Magic, macro alone, FLAT=$flat"; grep -E "^(RULE|TOTAL)" magic_macro_flat$flat.log | sort -k2 -nr | head -30
+          done | tee magic_macro.log
+          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y klayout >/dev/null || true
+          pip -q install klayout
+          D=$PDK_ROOT/ihp-sg13cmos5l/libs.tech/klayout/tech/drc
+          python3 $D/run_drc.py --path=$GDS --topcell=$CELL --run_dir=klayout_macro --no_density --mp=4 2>&1 | tail -25 | tee klayout_macro.log || true
+          { echo "<details open><summary><h1>SRAM macro alone</h1></summary><pre>"
+            cat magic_macro.log; echo; echo "== IHP KLayout deck (full rules), macro alone"; cat klayout_macro.log
+            echo "</pre></details>"; } >> $GITHUB_STEP_SUMMARY
+
   precheck:
     needs: gds
     runs-on: ubuntu-26.04
