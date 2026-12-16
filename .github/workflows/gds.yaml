@@ -67,19 +67,21 @@ jobs:
         run: |
           PDK_ROOT=/home/runner/pdk
           CELL=RM_IHPSG13_1P_512x16_c2_bm_bist
-          GDS=$(ls $PDK_ROOT/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/gds/$CELL.gds)
+          GDS=$(find -L $PDK_ROOT -name "$CELL.gds" -path "*sg13cmos5l_sram*" | head -1)
+          P=${GDS%/libs.ref/*}          # the ihp-sg13cmos5l folder actually used
+          echo "macro GDS: $GDS"; echo "PDK folder: $P"
           V=$(python -c "import importlib.metadata as m; print(m.version('librelane'))")
           IMG="ghcr.io/librelane/librelane:$V"
-          RC=$PDK_ROOT/ihp-sg13cmos5l/libs.tech/magic/ihp-sg13cmos5l.magicrc
+          RC=$P/libs.tech/magic/ihp-sg13cmos5l.magicrc
           for flat in 0 1; do
             docker run --rm -v "$PWD:$PWD" -v "$PDK_ROOT:$PDK_ROOT" -w "$PWD" \
-              -e PDK_ROOT=$PDK_ROOT -e PDK=ihp-sg13cmos5l -e MACRO_GDS=$GDS -e MACRO_CELL=$CELL -e FLAT=$flat \
+              -e PDK_ROOT=${P%/ihp-sg13cmos5l} -e PDK=ihp-sg13cmos5l -e MACRO_GDS=$GDS -e MACRO_CELL=$CELL -e FLAT=$flat \
               "$IMG" magic -dnull -noconsole -rcfile $RC scripts/magic_macro_drc.tcl > magic_macro_flat$flat.log 2>&1 || true
             echo "== Magic, macro alone, FLAT=$flat"; grep -E "^(RULE|TOTAL)" magic_macro_flat$flat.log | sort -k2 -nr | head -30
           done | tee magic_macro.log
           sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y klayout >/dev/null || true
           pip -q install klayout
-          D=$PDK_ROOT/ihp-sg13cmos5l/libs.tech/klayout/tech/drc
+          D=$P/libs.tech/klayout/tech/drc
           python3 $D/run_drc.py --path=$GDS --topcell=$CELL --run_dir=klayout_macro --no_density --mp=4 2>&1 | tail -25 | tee klayout_macro.log || true
           { echo "<details open><summary><h1>SRAM macro alone</h1></summary><pre>"
             cat magic_macro.log; echo; echo "== IHP KLayout deck (full rules), macro alone"; cat klayout_macro.log
