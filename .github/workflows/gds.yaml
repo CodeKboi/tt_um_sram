@@ -1,0 +1,63 @@
+name: gds
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  gds:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: checkout repo
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Build GDS
+        uses: TinyTapeout/tt-gds-action@ttihp27a
+        with:
+          pdk: ihp-sg13cmos5l
+
+      # SRAM power hookup: what Project.ExtendPowerStripes did, then a PSM
+      # connectivity check of VPWR and VGND on the final layout, run with the
+      # OpenROAD in the same LibreLane container that hardened the design.
+      - name: SRAM power hookup report
+        if: success() || failure()
+        shell: bash
+        run: |
+          {
+            echo "<details open><summary><h1>SRAM power hookup</h1></summary><pre>"
+            for f in runs/wokwi/*-project-extendpowerstripes*/*.log; do
+              [ -f "$f" ] && grep -E "^\[(INFO|WARNING|ERROR)\]" "$f" | grep -v "port shape (" || true
+            done
+            echo "</pre></details>"
+          } >> $GITHUB_STEP_SUMMARY
+          ODB=$(ls runs/wokwi/final/odb/*.odb)
+          V=$(python -c "import importlib.metadata as m; print(m.version('librelane'))")
+          docker run --rm -v "$PWD:$PWD" -w "$PWD" "ghcr.io/librelane/librelane:$V" \
+            openroad -exit check_pg.tcl "$ODB" 2>&1 | tee check_pg.log
+          {
+            echo "<details open><summary><h1>check_power_grid (final layout)</h1></summary><pre>"
+            grep -E "^===|OK|FAILED|PSM-" check_pg.log | head -40
+            echo "</pre></details>"
+          } >> $GITHUB_STEP_SUMMARY
+          ! grep -q FAILED check_pg.log
+
+  precheck:
+    needs: gds
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Run Tiny Tapeout Precheck
+        uses: TinyTapeout/tt-gds-action/precheck@ttihp27a
+
+  gl_test:
+    needs: gds
+    runs-on: ubuntu-26.04
+    steps:
+      - name: checkout repo
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: GL test
+        uses: TinyTapeout/tt-gds-action/gl_test@ttihp27a
